@@ -22,34 +22,34 @@ $styles = [
 $statsObj = (object) $stats;
 
 $statistics = [
-    [
-        'label' => 'Total Siniestros',
-        'value' => $statsObj->total_sinisters ?? 0,
-        'iconBg' => 'bg-quaternary/10',
-        'iconColor' => 'text-quaternary',
-        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>'
-    ],
-    [
-        'label' => 'En Revisión',
-        'value' => $statsObj->in_review_sinisters ?? $statsObj->in_review_sinister ?? 0,
-        'iconBg' => 'bg-yellow-500/10',
-        'iconColor' => 'text-yellow-600',
-        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
-    ],
-    [
-        'label' => 'Aprobados',
-        'value' => $statsObj->approved_sinisters ?? $statsObj->aproved_sinisters ?? 0,
-        'iconBg' => 'bg-green-500/10',
-        'iconColor' => 'text-green-600',
-        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
-    ],
-    [
-        'label' => 'Rechazados',
-        'value' => $statsObj->rejected_sinisters ?? 0,
-        'iconBg' => 'bg-red-500/10',
-        'iconColor' => 'text-red-600',
-        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
-    ],
+[
+'label' => 'Total Siniestros',
+'value' => $statsObj->total_sinisters ?? 0,
+'iconBg' => 'bg-quaternary/10',
+'iconColor' => 'text-quaternary',
+'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>'
+],
+[
+'label' => 'En Revisión',
+'value' => $statsObj->in_review_sinisters ?? $statsObj->in_review_sinister ?? 0,
+'iconBg' => 'bg-yellow-500/10',
+'iconColor' => 'text-yellow-600',
+'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+],
+[
+'label' => 'Aprobados',
+'value' => $statsObj->approved_sinisters ?? $statsObj->aproved_sinisters ?? 0,
+'iconBg' => 'bg-green-500/10',
+'iconColor' => 'text-green-600',
+'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+],
+[
+'label' => 'Rechazados',
+'value' => $statsObj->rejected_sinisters ?? 0,
+'iconBg' => 'bg-red-500/10',
+'iconColor' => 'text-red-600',
+'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+],
 ];
 @endphp
 
@@ -98,93 +98,93 @@ $statistics = [
                 <h2 class="{{ $styles['section_title'] }}">Siniestros Recientes</h2>
                 <div class="{{ $styles['cards_grid'] }}">
                     @forelse ($sinisters as $sinister)
-                        @php
-                            $isModel = $sinister instanceof \Illuminate\Database\Eloquent\Model;
+                    @php
+                    $isModel = $sinister instanceof \Illuminate\Database\Eloquent\Model;
 
-                            // --- Imagen ---
-                            $image = null;
-                            if ($isModel && $sinister->multimedia && $sinister->multimedia->count() > 0) {
-                                $media = $sinister->multimedia->first();
-                                if (!empty($media->blob_file)) {
-                                    // LONGBLOB: servir via ruta de streaming
-                                    $image = route('media.sinister', $media->id);
-                                } elseif (!empty($media->path_file)) {
-                                    $image = str_starts_with($media->path_file, 'http')
-                                        ? $media->path_file
-                                        : asset($media->path_file);
-                                }
-                            }
+                    // --- Imagen ---
+                    $image = null;
+                    if ($isModel && $sinister->multimedia && $sinister->multimedia->count() > 0) {
+                    $media = $sinister->multimedia->first();
+                    if (!empty($media->blob_file)) {
+                    // LONGBLOB: servir via ruta de streaming
+                    $image = route('media.sinister', $media->id);
+                    } elseif (!empty($media->path_file)) {
+                    $image = str_starts_with($media->path_file, 'http')
+                    ? $media->path_file
+                    : asset('storage/' . $media->path_file);
+                    }
+                    }
 
-                            // --- Nombre del vehículo ---
-                            $vehicleName = 'Vehículo N/A';
-                            if ($isModel && !empty($sinister->policy) && !empty($sinister->policy->vehicle)) {
-                                $v = $sinister->policy->vehicle;
-                                $vm = $v->vehicleModel;
-                                $vehicleName = trim(($vm->brand ?? '') . ' ' . ($vm->sub_brand ?? '') . ' ' . ($vm->year ?? ''));
-                                if ($vehicleName === '') $vehicleName = 'Vehículo N/A';
-                            }
+                    // --- Nombre del vehículo ---
+                    $vehicleName = 'Vehículo N/A';
+                    if ($isModel && !empty($sinister->policy) && !empty($sinister->policy->vehicle)) {
+                    $v = $sinister->policy->vehicle;
+                    $vm = $v->vehicleModel;
+                    $vehicleName = trim(($vm->brand ?? '') . ' ' . ($vm->sub_brand ?? '') . ' ' . ($vm->year ?? ''));
+                    if ($vehicleName === '') $vehicleName = 'Vehículo N/A';
+                    }
 
-                            // --- Status ---
-                            $valStatusRaw = $isModel ? $sinister->status : ($sinister->status ?? 'in_review');
-                            $valStatus = $valStatusRaw instanceof \BackedEnum ? $valStatusRaw->value : (string) $valStatusRaw;
-                            $statusDisplay = match($valStatus) {
-                                'in_review'                    => 'En Revisión',
-                                'reported'                     => 'Reportado',
-                                'approved'                     => 'Aprobado',
-                                'approved_with_deductible'     => 'Aprobado c/Deducible',
-                                'approved_without_deductible'  => 'Aprobado s/Deducible',
-                                'applies_payment_for_repairs'  => 'Pago por Reparación',
-                                'rejected'                     => 'Rechazado',
-                                'total_loss'                   => 'Pérdida Total',
-                                'closed'                       => 'Cerrado',
-                                default                        => ucfirst($valStatus)
-                            };
+                    // --- Status ---
+                    $valStatusRaw = $isModel ? $sinister->status : ($sinister->status ?? 'in_review');
+                    $valStatus = $valStatusRaw instanceof \BackedEnum ? $valStatusRaw->value : (string) $valStatusRaw;
+                    $statusDisplay = match($valStatus) {
+                    'in_review' => 'En Revisión',
+                    'reported' => 'Reportado',
+                    'approved' => 'Aprobado',
+                    'approved_with_deductible' => 'Aprobado c/Deducible',
+                    'approved_without_deductible' => 'Aprobado s/Deducible',
+                    'applies_payment_for_repairs' => 'Pago por Reparación',
+                    'rejected' => 'Rechazado',
+                    'total_loss' => 'Pérdida Total',
+                    'closed' => 'Cerrado',
+                    default => ucfirst($valStatus)
+                    };
 
-                            // --- Folio (sinister_number de la BD) ---
-                            $folio = $isModel
-                                ? ($sinister->sinister_number ?? ('SIN-' . str_pad($sinister->id, 5, '0', STR_PAD_LEFT)))
-                                : ($sinister->sinister_number ?? 'SIN-?????');
+                    // --- Folio (sinister_number de la BD) ---
+                    $folio = $isModel
+                    ? ($sinister->sinister_number ?? ('SIN-' . str_pad($sinister->id, 5, '0', STR_PAD_LEFT)))
+                    : ($sinister->sinister_number ?? 'SIN-?????');
 
-                            // --- URL detalle ---
-                            $detailUrl = route('sinisterDetail', $sinister->id);
-                        @endphp
+                    // --- URL detalle ---
+                    $detailUrl = route('sinisterDetail', $sinister->id);
+                    @endphp
 
-                        @if($image)
-                            <x-sinister-card image="{{ $image }}" alt="Vehículo siniestrado"
-                                folio="{{ $folio }}" vehicle="{{ $vehicleName }}" status="{{ $statusDisplay }}"
-                                url="{{ $detailUrl }}" />
-                        @else
-                            {{-- Placeholder cuando no hay imagen --}}
-                            <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-extra/30 flex flex-col group">
-                                <div class="w-full h-48 bg-secondary/20 flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-extra/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                    </svg>
-                                </div>
-                                <div class="p-5 flex flex-col flex-1">
-                                    <div class="flex justify-between items-start mb-2 gap-2">
-                                        <h3 class="text-lg font-bold text-quaternary">{{ $folio }}</h3>
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-gray-100 text-gray-700 border-gray-200">{{ $statusDisplay }}</span>
-                                    </div>
-                                    <p class="text-sm text-tertiary mb-4">Vehículo: {{ $vehicleName }}</p>
-                                    <div class="flex-1"></div>
-                                    <a href="{{ $detailUrl }}" class="w-full py-2.5 bg-secondary/30 hover:bg-accent text-quaternary hover:text-white text-sm font-semibold rounded-xl transition-colors text-center border border-extra/50 hover:border-accent">
-                                        Resumen del Siniestro
-                                    </a>
-                                </div>
-                            </article>
-                        @endif
-                    @empty
-                        <div class="col-span-full py-10 text-center text-tertiary bg-white border border-extra border-dashed rounded-2xl">
-                            No se encontraron siniestros recientes.
+                    @if($image)
+                    <x-sinister-card image="{{ $image }}" alt="Vehículo siniestrado"
+                        folio="{{ $folio }}" vehicle="{{ $vehicleName }}" status="{{ $statusDisplay }}"
+                        url="{{ $detailUrl }}" />
+                    @else
+                    {{-- Placeholder cuando no hay imagen --}}
+                    <article class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-extra/30 flex flex-col group">
+                        <div class="w-full h-48 bg-secondary/20 flex items-center justify-center">
+                            <svg class="w-16 h-16 text-extra/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
                         </div>
+                        <div class="p-5 flex flex-col flex-1">
+                            <div class="flex justify-between items-start mb-2 gap-2">
+                                <h3 class="text-lg font-bold text-quaternary">{{ $folio }}</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-gray-100 text-gray-700 border-gray-200">{{ $statusDisplay }}</span>
+                            </div>
+                            <p class="text-sm text-tertiary mb-4">Vehículo: {{ $vehicleName }}</p>
+                            <div class="flex-1"></div>
+                            <a href="{{ $detailUrl }}" class="w-full py-2.5 bg-secondary/30 hover:bg-accent text-quaternary hover:text-white text-sm font-semibold rounded-xl transition-colors text-center border border-extra/50 hover:border-accent">
+                                Resumen del Siniestro
+                            </a>
+                        </div>
+                    </article>
+                    @endif
+                    @empty
+                    <div class="col-span-full py-10 text-center text-tertiary bg-white border border-extra border-dashed rounded-2xl">
+                        No se encontraron siniestros recientes.
+                    </div>
                     @endforelse
                 </div>
-                
+
                 @if($sinisters instanceof \Illuminate\Pagination\LengthAwarePaginator && $sinisters->hasPages())
-                    <div class="mt-6">
-                        {{ $sinisters->links() }}
-                    </div>
+                <div class="mt-6">
+                    {{ $sinisters->links() }}
+                </div>
                 @endif
             </section>
 
